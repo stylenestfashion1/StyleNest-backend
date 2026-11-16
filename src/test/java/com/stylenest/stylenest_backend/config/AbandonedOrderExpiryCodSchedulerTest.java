@@ -13,6 +13,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.stylenest.stylenest_backend.entity.BulkOrder;
 import com.stylenest.stylenest_backend.entity.Order;
 import com.stylenest.stylenest_backend.enums.OrderStatus;
 import com.stylenest.stylenest_backend.enums.PaymentMethod;
@@ -49,20 +50,58 @@ class AbandonedOrderExpiryCodSchedulerTest {
         when(orderRepository.findByOrderStatusAndPaymentStatusAndPaymentMethodNotAndCreatedAtBefore(
                 eq(OrderStatus.PENDING), eq(PaymentStatus.PENDING), eq(PaymentMethod.COD), any()))
                 .thenReturn(List.of());
-        when(bulkOrderRepository.findByOrderStatusAndPaymentStatusAndCreatedAtBefore(any(), any(), any()))
+        when(bulkOrderRepository.findByOrderStatusAndPaymentStatusAndPaymentMethodNotAndCreatedAtBefore(
+                eq(OrderStatus.PENDING), eq(PaymentStatus.PENDING), eq(PaymentMethod.COD), any()))
                 .thenReturn(List.of());
         when(quickPaymentRepository.findByPaymentStatusAndCreatedAtBefore(any(), any()))
                 .thenReturn(List.of());
 
         scheduler.expireAbandonedOrders();
 
-        // The COD-excluding method must be the one actually called.
+        // The COD-excluding methods must be the ones actually called.
         verify(orderRepository).findByOrderStatusAndPaymentStatusAndPaymentMethodNotAndCreatedAtBefore(
                 eq(OrderStatus.PENDING), eq(PaymentStatus.PENDING), eq(PaymentMethod.COD), any());
-        // The old (bug) method that had no COD exclusion must never be called again.
+        verify(bulkOrderRepository).findByOrderStatusAndPaymentStatusAndPaymentMethodNotAndCreatedAtBefore(
+                eq(OrderStatus.PENDING), eq(PaymentStatus.PENDING), eq(PaymentMethod.COD), any());
+        // The old (bug) methods that had no COD exclusion must never be called again.
         verify(orderRepository, never()).findByOrderStatusAndPaymentStatusAndCreatedAtBefore(any(), any(), any());
+        verify(bulkOrderRepository, never()).findByOrderStatusAndPaymentStatusAndCreatedAtBefore(any(), any(), any());
         verify(orderRepository, never()).save(any());
+        verify(bulkOrderRepository, never()).save(any());
         verify(productVariantRepository, never()).save(any());
+        verify(bulkProductRepository, never()).save(any());
+    }
+
+    @Test
+    void staleOnlineBulkOrderIsStillCancelledAndStockRestored() {
+        AbandonedOrderExpiryScheduler scheduler = new AbandonedOrderExpiryScheduler(
+                orderRepository, bulkOrderRepository, productVariantRepository,
+                bulkProductRepository, quickPaymentRepository);
+
+        BulkOrder staleOnlineBulkOrder = BulkOrder.builder()
+                .bulkOrderNumber("BLK-TEST-ONLINE-1")
+                .paymentMethod(PaymentMethod.ONLINE)
+                .paymentStatus(PaymentStatus.PENDING)
+                .orderStatus(OrderStatus.PENDING)
+                .totalAmount(new BigDecimal("5000.00"))
+                .items(List.of())
+                .createdAt(LocalDateTime.now().minusMinutes(45))
+                .build();
+
+        when(orderRepository.findByOrderStatusAndPaymentStatusAndPaymentMethodNotAndCreatedAtBefore(
+                eq(OrderStatus.PENDING), eq(PaymentStatus.PENDING), eq(PaymentMethod.COD), any()))
+                .thenReturn(List.of());
+        when(bulkOrderRepository.findByOrderStatusAndPaymentStatusAndPaymentMethodNotAndCreatedAtBefore(
+                eq(OrderStatus.PENDING), eq(PaymentStatus.PENDING), eq(PaymentMethod.COD), any()))
+                .thenReturn(List.of(staleOnlineBulkOrder));
+        when(quickPaymentRepository.findByPaymentStatusAndCreatedAtBefore(any(), any()))
+                .thenReturn(List.of());
+
+        scheduler.expireAbandonedOrders();
+
+        assertEquals(OrderStatus.CANCELLED, staleOnlineBulkOrder.getOrderStatus());
+        assertEquals(PaymentStatus.FAILED, staleOnlineBulkOrder.getPaymentStatus());
+        verify(bulkOrderRepository).save(staleOnlineBulkOrder);
     }
 
     @Test
@@ -84,7 +123,8 @@ class AbandonedOrderExpiryCodSchedulerTest {
         when(orderRepository.findByOrderStatusAndPaymentStatusAndPaymentMethodNotAndCreatedAtBefore(
                 eq(OrderStatus.PENDING), eq(PaymentStatus.PENDING), eq(PaymentMethod.COD), any()))
                 .thenReturn(List.of(staleOnlineOrder));
-        when(bulkOrderRepository.findByOrderStatusAndPaymentStatusAndCreatedAtBefore(any(), any(), any()))
+        when(bulkOrderRepository.findByOrderStatusAndPaymentStatusAndPaymentMethodNotAndCreatedAtBefore(
+                eq(OrderStatus.PENDING), eq(PaymentStatus.PENDING), eq(PaymentMethod.COD), any()))
                 .thenReturn(List.of());
         when(quickPaymentRepository.findByPaymentStatusAndCreatedAtBefore(any(), any()))
                 .thenReturn(List.of());

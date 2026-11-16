@@ -72,9 +72,9 @@ public class AbandonedOrderExpiryScheduler {
             }
         }
 
-        // 2. Expire wholesale bulk orders
-        List<BulkOrder> staleBulkOrders = bulkOrderRepository.findByOrderStatusAndPaymentStatusAndCreatedAtBefore(
-                OrderStatus.PENDING, PaymentStatus.PENDING, cutoff);
+        // 2. Expire wholesale bulk orders -- COD excluded, same reasoning as retail.
+        List<BulkOrder> staleBulkOrders = bulkOrderRepository.findByOrderStatusAndPaymentStatusAndPaymentMethodNotAndCreatedAtBefore(
+                OrderStatus.PENDING, PaymentStatus.PENDING, PaymentMethod.COD, cutoff);
 
         for (BulkOrder bulkOrder : staleBulkOrders) {
             try {
