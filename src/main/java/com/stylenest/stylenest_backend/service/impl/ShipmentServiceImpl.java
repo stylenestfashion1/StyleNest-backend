@@ -85,11 +85,15 @@ public class ShipmentServiceImpl implements ShipmentService {
 
         shipment.setShipmentStatus(request.getShipmentStatus());
 
-        if (request.getTrackingNumber() != null) {
+        // A blank string is never treated as "clear this field" -- the admin
+        // form's own default state is blank, so without this check, simply
+        // opening the form and clicking Update (e.g. just to change the
+        // status dropdown) would wipe an already-booked AWB/courier.
+        if (request.getTrackingNumber() != null && !request.getTrackingNumber().isBlank()) {
             shipment.setTrackingNumber(request.getTrackingNumber());
         }
 
-        if (request.getCourierName() != null) {
+        if (request.getCourierName() != null && !request.getCourierName().isBlank()) {
             shipment.setCourierName(request.getCourierName());
         }
 

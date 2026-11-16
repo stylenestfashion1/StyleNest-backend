@@ -158,6 +158,27 @@ class ShipmentServiceImplTest {
     }
 
     @Test
+    void updateShipment_blankTrackingAndCourier_doesNotWipeExistingValues() {
+
+        // Regression test: the admin form's default/blank state must never
+        // be able to erase an already-booked AWB/courier just by submitting
+        // a status change (see AdminOrderDetail.jsx's shipment form).
+        shipment.setShipmentStatus(ShipmentStatus.PACKED);
+        shipment.setTrackingNumber("7G2224147");
+        shipment.setCourierName("DTDC");
+
+        ShipmentResponse response = shipmentService.updateShipment(1L, ShipmentUpdateRequest.builder()
+                .shipmentStatus(ShipmentStatus.SHIPPED)
+                .trackingNumber("")
+                .courierName("")
+                .build());
+
+        assertThat(response.getShipmentStatus()).isEqualTo(ShipmentStatus.SHIPPED);
+        assertThat(response.getTrackingNumber()).isEqualTo("7G2224147");
+        assertThat(response.getCourierName()).isEqualTo("DTDC");
+    }
+
+    @Test
     void updateShipment_toShipped_setsShippedAt() {
 
         shipment.setShipmentStatus(ShipmentStatus.PACKED);
