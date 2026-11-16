@@ -21,6 +21,7 @@ import java.time.LocalDateTime;
 @Repository
 public interface OrderRepository extends JpaRepository<Order, Long>, JpaSpecificationExecutor<Order> {
     List<Order> findByOrderStatusAndPaymentStatusAndCreatedAtBefore(OrderStatus orderStatus, PaymentStatus paymentStatus, LocalDateTime cutoff);
+    List<Order> findByOrderStatusAndPaymentStatusAndPaymentMethodNotAndCreatedAtBefore(OrderStatus orderStatus, PaymentStatus paymentStatus, PaymentMethod excludedPaymentMethod, LocalDateTime cutoff);
 	List<Order> findTop10ByOrderByCreatedAtDesc();
     List<Order> findByUser(User user);
     List<Order> findAllByOrderByCreatedAtDesc();

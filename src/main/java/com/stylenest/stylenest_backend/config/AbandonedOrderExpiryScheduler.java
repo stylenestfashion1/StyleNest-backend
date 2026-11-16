@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.stylenest.stylenest_backend.entity.BulkOrder;
 import com.stylenest.stylenest_backend.entity.Order;
 import com.stylenest.stylenest_backend.enums.OrderStatus;
+import com.stylenest.stylenest_backend.enums.PaymentMethod;
 import com.stylenest.stylenest_backend.enums.PaymentStatus;
 import com.stylenest.stylenest_backend.repository.BulkOrderRepository;
 import com.stylenest.stylenest_backend.repository.BulkProductRepository;
@@ -44,9 +45,10 @@ public class AbandonedOrderExpiryScheduler {
     public void expireAbandonedOrders() {
         LocalDateTime cutoff = LocalDateTime.now().minusMinutes(EXPIRY_MINUTES);
 
-        // 1. Expire retail orders
-        List<Order> staleRetailOrders = orderRepository.findByOrderStatusAndPaymentStatusAndCreatedAtBefore(
-                OrderStatus.PENDING, PaymentStatus.PENDING, cutoff);
+        // 1. Expire retail orders -- COD excluded: it has no "abandoned online
+        // payment" to expire, it's just sitting in normal pre-dispatch processing.
+        List<Order> staleRetailOrders = orderRepository.findByOrderStatusAndPaymentStatusAndPaymentMethodNotAndCreatedAtBefore(
+                OrderStatus.PENDING, PaymentStatus.PENDING, PaymentMethod.COD, cutoff);
 
         for (Order order : staleRetailOrders) {
             try {
