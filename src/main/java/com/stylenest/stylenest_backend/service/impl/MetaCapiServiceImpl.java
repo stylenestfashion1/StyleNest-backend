@@ -21,6 +21,7 @@ import org.springframework.stereotype.Service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.stylenest.stylenest_backend.entity.Order;
 import com.stylenest.stylenest_backend.entity.OrderItem;
+import com.stylenest.stylenest_backend.service.MarketingPixelService;
 import com.stylenest.stylenest_backend.service.MetaCapiService;
 
 @Service
@@ -42,9 +43,11 @@ public class MetaCapiServiceImpl implements MetaCapiService {
 
     private final ObjectMapper objectMapper;
     private final HttpClient httpClient;
+    private final MarketingPixelService marketingPixelService;
 
-    public MetaCapiServiceImpl(ObjectMapper objectMapper) {
+    public MetaCapiServiceImpl(ObjectMapper objectMapper, MarketingPixelService marketingPixelService) {
         this.objectMapper = objectMapper;
+        this.marketingPixelService = marketingPixelService;
         this.httpClient = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofSeconds(5))
                 .build();
@@ -56,8 +59,8 @@ public class MetaCapiServiceImpl implements MetaCapiService {
             return;
         }
 
-        // If access token is empty or still placeholder, skip without error
-        if (accessToken == null || accessToken.isBlank() || "ACCESS_TOKEN".equalsIgnoreCase(accessToken.trim())) {
+        String effectiveToken = getEffectiveToken();
+        if (effectiveToken == null || effectiveToken.isBlank() || "ACCESS_TOKEN".equalsIgnoreCase(effectiveToken)) {
             log.info("Meta CAPI: Access token not set. Skipping CAPI Purchase event for order #{}",
                     order.getOrderNumber());
             return;
@@ -65,7 +68,7 @@ public class MetaCapiServiceImpl implements MetaCapiService {
 
         CompletableFuture.runAsync(() -> {
             try {
-                dispatchPurchasePayload(order);
+                dispatchPurchasePayload(order, effectiveToken);
             } catch (Exception e) {
                 log.warn("Meta CAPI: Failed to dispatch Purchase event for order #{}: {}",
                         order.getOrderNumber(), e.getMessage());
@@ -73,7 +76,27 @@ public class MetaCapiServiceImpl implements MetaCapiService {
         });
     }
 
-    private void dispatchPurchasePayload(Order order) throws Exception {
+    private String getEffectiveToken() {
+        if (marketingPixelService != null) {
+            String token = marketingPixelService.getEffectiveCapiToken();
+            if (token != null && !token.isBlank()) {
+                return token.trim();
+            }
+        }
+        return accessToken != null ? accessToken.trim() : "";
+    }
+
+    private String getEffectivePixel() {
+        if (marketingPixelService != null) {
+            String pId = marketingPixelService.getEffectivePixelId();
+            if (pId != null && !pId.isBlank()) {
+                return pId.trim();
+            }
+        }
+        return pixelId != null ? pixelId.trim() : "2220264888551482";
+    }
+
+    private void dispatchPurchasePayload(Order order, String effectiveToken) throws Exception {
         long eventTime = Instant.now().getEpochSecond();
         String orderNumber = order.getOrderNumber();
 
@@ -156,7 +179,7 @@ public class MetaCapiServiceImpl implements MetaCapiService {
         String jsonBody = objectMapper.writeValueAsString(rootPayload);
 
         String endpoint = String.format("https://graph.facebook.com/%s/%s/events?access_token=%s",
-                apiVersion.trim(), pixelId.trim(), accessToken.trim());
+                apiVersion.trim(), getEffectivePixel(), effectiveToken.trim());
 
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(endpoint))

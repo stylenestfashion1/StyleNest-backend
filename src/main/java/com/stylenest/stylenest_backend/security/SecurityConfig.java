@@ -192,10 +192,11 @@ public class SecurityConfig {
                         .requestMatchers("/api/bulk/payments/payglocal/**").permitAll()
                         .requestMatchers("/api/quick-pay/**").permitAll()
 
-                        // PRODUCTS (PUBLIC)
+                        // PRODUCTS & FEEDS & MARKETING PIXELS (PUBLIC READ)
                         .requestMatchers(HttpMethod.GET,
                                 "/api/products/**",
-                                "/api/feeds/**").permitAll()
+                                "/api/feeds/**",
+                                "/api/marketing/pixels").permitAll()
 
                         .requestMatchers(HttpMethod.POST,
                                 "/api/products/search").permitAll()
