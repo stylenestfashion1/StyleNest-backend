@@ -23,7 +23,16 @@ public class ProductFeedController {
     private final ProductFeedService productFeedService;
 
     @GetMapping(
-            value = {"/meta-catalog.xml", "/facebook-catalog.xml", "/catalog.xml"},
+            value = {
+                    "/meta-catalog.xml",
+                    "/meta-catalog.xml/",
+                    "/facebook-catalog.xml",
+                    "/facebook-catalog.xml/",
+                    "/catalog.xml",
+                    "/catalog.xml/",
+                    "/meta-catalog",
+                    "/catalog"
+            },
             produces = MediaType.APPLICATION_XML_VALUE
     )
     public ResponseEntity<String> getMetaProductCatalog() {
