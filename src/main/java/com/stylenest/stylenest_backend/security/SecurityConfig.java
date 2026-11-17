@@ -194,7 +194,8 @@ public class SecurityConfig {
 
                         // PRODUCTS (PUBLIC)
                         .requestMatchers(HttpMethod.GET,
-                                "/api/products/**").permitAll()
+                                "/api/products/**",
+                                "/api/feeds/**").permitAll()
 
                         .requestMatchers(HttpMethod.POST,
                                 "/api/products/search").permitAll()

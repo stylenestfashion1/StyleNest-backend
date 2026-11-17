@@ -26,6 +26,8 @@ JpaSpecificationExecutor<Product> {
 
     List<Product> findByFeaturedTrue();
 
+    List<Product> findByActiveTrue();
+
     Optional<Product> findBySlug(String slug);
 
     boolean existsBySlug(String slug);
