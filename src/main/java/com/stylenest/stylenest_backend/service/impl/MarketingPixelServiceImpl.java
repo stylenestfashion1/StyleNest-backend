@@ -18,13 +18,13 @@ import lombok.RequiredArgsConstructor;
 @Transactional
 public class MarketingPixelServiceImpl implements MarketingPixelService {
 
-    private static final String DEFAULT_META_PIXEL_ID = "2220264888551482";
+    private static final String DEFAULT_META_PIXEL_ID = "1104430832556005";
     private static final String DEFAULT_GA4_ID = "G-CTCTRH79QC";
     private static final String DEFAULT_CATALOG_FEED_URL = "https://api.stylenestfashion.com/api/feeds/meta-catalog.xml";
 
     private final MarketingPixelConfigRepository repository;
 
-    @Value("${meta.pixel.id:2220264888551482}")
+    @Value("${meta.pixel.id:1104430832556005}")
     private String fallbackPixelId;
 
     @Value("${meta.capi.access-token:}")

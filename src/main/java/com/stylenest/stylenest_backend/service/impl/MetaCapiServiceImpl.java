@@ -29,7 +29,7 @@ public class MetaCapiServiceImpl implements MetaCapiService {
 
     private static final Logger log = LoggerFactory.getLogger(MetaCapiServiceImpl.class);
 
-    @Value("${meta.pixel.id:2220264888551482}")
+    @Value("${meta.pixel.id:1104430832556005}")
     private String pixelId;
 
     @Value("${meta.capi.access-token:}")
@@ -93,7 +93,7 @@ public class MetaCapiServiceImpl implements MetaCapiService {
                 return pId.trim();
             }
         }
-        return pixelId != null ? pixelId.trim() : "2220264888551482";
+        return pixelId != null ? pixelId.trim() : "1104430832556005";
     }
 
     private void dispatchPurchasePayload(Order order, String effectiveToken) throws Exception {

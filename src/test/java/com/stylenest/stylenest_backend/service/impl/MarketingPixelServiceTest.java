@@ -32,7 +32,7 @@ class MarketingPixelServiceTest {
 
     @BeforeEach
     void setUp() {
-        ReflectionTestUtils.setField(marketingPixelService, "fallbackPixelId", "2220264888551482");
+        ReflectionTestUtils.setField(marketingPixelService, "fallbackPixelId", "1104430832556005");
         ReflectionTestUtils.setField(marketingPixelService, "fallbackCapiToken", "FALLBACK_TOKEN_123");
     }
 
@@ -45,7 +45,7 @@ class MarketingPixelServiceTest {
         MarketingPixelAdminResponse response = marketingPixelService.getAdminConfig();
 
         assertNotNull(response);
-        assertEquals("2220264888551482", response.getMetaPixelId());
+        assertEquals("1104430832556005", response.getMetaPixelId());
         assertEquals("G-CTCTRH79QC", response.getGoogleAnalyticsId());
         assertFalse(response.isMetaCapiConfigured());
         assertFalse(response.isClarityConfigured());
@@ -58,7 +58,7 @@ class MarketingPixelServiceTest {
     void testUpdateConfig_Success() {
         MarketingPixelConfig existing = MarketingPixelConfig.builder()
                 .id(MarketingPixelConfig.SINGLETON_ID)
-                .metaPixelId("2220264888551482")
+                .metaPixelId("1104430832556005")
                 .metaCapiToken("")
                 .googleAnalyticsId("G-CTCTRH79QC")
                 .catalogFeedUrl("https://api.stylenestfashion.com/api/feeds/meta-catalog.xml")
@@ -89,7 +89,7 @@ class MarketingPixelServiceTest {
     void testGetPublicConfig_SafeExposure() {
         MarketingPixelConfig config = MarketingPixelConfig.builder()
                 .id(MarketingPixelConfig.SINGLETON_ID)
-                .metaPixelId("2220264888551482")
+                .metaPixelId("1104430832556005")
                 .metaCapiToken("SUPER_SECRET_CAPI_TOKEN")
                 .googleAnalyticsId("G-CTCTRH79QC")
                 .clarityProjectId("cl_public_id")
@@ -101,7 +101,7 @@ class MarketingPixelServiceTest {
         MarketingPixelPublicResponse response = marketingPixelService.getPublicConfig();
 
         assertNotNull(response);
-        assertEquals("2220264888551482", response.getMetaPixelId());
+        assertEquals("1104430832556005", response.getMetaPixelId());
         assertEquals("G-CTCTRH79QC", response.getGoogleAnalyticsId());
         assertEquals("cl_public_id", response.getClarityProjectId());
         assertEquals("GTM-ABCDEF", response.getGoogleTagManagerId());
