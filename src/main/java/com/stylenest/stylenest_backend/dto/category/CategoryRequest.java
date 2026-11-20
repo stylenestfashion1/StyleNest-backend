@@ -25,6 +25,8 @@ public class CategoryRequest {
     @NotNull(message = "Gender is required")
     private Gender gender;
 
+    private Long parentId;
+
     @Builder.Default
     private Boolean active = true;
 }

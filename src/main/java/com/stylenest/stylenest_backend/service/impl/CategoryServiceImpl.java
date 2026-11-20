@@ -42,6 +42,15 @@ public class CategoryServiceImpl implements CategoryService {
 
         category.setSlug(buildSlug(request.getName(), request.getGender()));
 
+        if (request.getParentId() != null) {
+            Category parent = categoryRepository.findById(request.getParentId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Parent category not found with id: " + request.getParentId()));
+            if (parent.getGender() != request.getGender()) {
+                throw new IllegalArgumentException("Subcategory gender (" + request.getGender() + ") must match parent category gender (" + parent.getGender() + ").");
+            }
+            category.setParent(parent);
+        }
+
         category = categoryRepository.save(category);
 
         return categoryMapper.toResponse(category);
@@ -116,6 +125,21 @@ public class CategoryServiceImpl implements CategoryService {
         category.setActive(request.getActive());
         category.setSlug(buildSlug(request.getName(), request.getGender()));
 
+        if (request.getParentId() != null) {
+            if (request.getParentId().equals(category.getId())) {
+                throw new IllegalArgumentException("Category cannot be its own parent.");
+            }
+            Category parent = categoryRepository.findById(request.getParentId())
+                    .orElseThrow(() ->
+                            new ResourceNotFoundException("Parent category not found with id: " + request.getParentId()));
+            if (parent.getGender() != request.getGender()) {
+                throw new IllegalArgumentException("Subcategory gender (" + request.getGender() + ") must match parent category gender (" + parent.getGender() + ").");
+            }
+            category.setParent(parent);
+        } else {
+            category.setParent(null);
+        }
+
         category = categoryRepository.save(category);
 
         return categoryMapper.toResponse(category);
@@ -128,6 +152,12 @@ public class CategoryServiceImpl implements CategoryService {
         Category category = categoryRepository.findById(id)
                 .orElseThrow(() ->
                         new ResourceNotFoundException("Category not found with id: " + id));
+
+        if (categoryRepository.existsByParent(category)) {
+            throw new IllegalStateException(
+                    "Cannot delete category while subcategories are assigned to it. "
+                            + "Reassign or delete the subcategories first.");
+        }
 
         // CATEGORY DELETE must never imply PRODUCT DELETE. category_id is
         // NOT NULL on Product, so a product can't be silently orphaned

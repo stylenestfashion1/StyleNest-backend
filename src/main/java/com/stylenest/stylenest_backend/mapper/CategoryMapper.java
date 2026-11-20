@@ -1,5 +1,7 @@
 package com.stylenest.stylenest_backend.mapper;
 
+import java.util.List;
+
 import org.springframework.stereotype.Component;
 
 import com.stylenest.stylenest_backend.dto.category.CategoryRequest;
@@ -21,6 +23,18 @@ public class CategoryMapper {
     }
 
     public CategoryResponse toResponse(Category category) {
+        return toResponse(category, true);
+    }
+
+    public CategoryResponse toResponse(Category category, boolean includeSubcategories) {
+        Category parent = category.getParent();
+        List<CategoryResponse> subs = null;
+        if (includeSubcategories && category.getSubcategories() != null && !category.getSubcategories().isEmpty()) {
+            subs = category.getSubcategories().stream()
+                    .filter(c -> Boolean.TRUE.equals(c.getActive()))
+                    .map(c -> toResponse(c, false))
+                    .toList();
+        }
 
         return CategoryResponse.builder()
                 .id(category.getId())
@@ -30,6 +44,10 @@ public class CategoryMapper {
                 .imageUrl(category.getImageUrl())
                 .gender(category.getGender())
                 .active(category.getActive())
+                .parentId(parent != null ? parent.getId() : null)
+                .parentName(parent != null ? parent.getName() : null)
+                .parentSlug(parent != null ? parent.getSlug() : null)
+                .subcategories(subs)
                 .createdAt(category.getCreatedAt())
                 .updatedAt(category.getUpdatedAt())
                 .build();

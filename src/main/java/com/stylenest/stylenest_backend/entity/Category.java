@@ -54,6 +54,20 @@ public class Category {
     @Builder.Default
     private Boolean active = true;
 
+    // Self-referencing parent category (nullable).
+    // Allows 2-level category hierarchy (e.g. Winter -> Sweatshirts, Hoodies).
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "parent_id")
+    private Category parent;
+
+    @OneToMany(
+            mappedBy = "parent",
+            cascade = { CascadeType.PERSIST, CascadeType.MERGE },
+            fetch = FetchType.LAZY
+    )
+    @Builder.Default
+    private List<Category> subcategories = new ArrayList<>();
+
     // No CascadeType.REMOVE/ALL and no orphanRemoval here: products are
     // independent catalog data (category_id is NOT NULL on Product, so a
     // product can never be silently "orphaned" either -- see

@@ -25,5 +25,7 @@ public class CategoryUpdateRequest {
     @NotNull(message = "Gender is required")
     private Gender gender;
 
+    private Long parentId;
+
     private Boolean active;
 }

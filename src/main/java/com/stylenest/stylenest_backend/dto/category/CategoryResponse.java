@@ -1,6 +1,7 @@
 package com.stylenest.stylenest_backend.dto.category;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import com.stylenest.stylenest_backend.enums.Gender;
 
@@ -26,6 +27,14 @@ public class CategoryResponse {
     private String imageUrl;
 
     private Gender gender;
+
+    private Long parentId;
+
+    private String parentName;
+
+    private String parentSlug;
+
+    private List<CategoryResponse> subcategories;
 
     private Boolean active;
 

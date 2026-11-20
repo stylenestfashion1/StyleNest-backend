@@ -22,4 +22,10 @@ public interface CategoryRepository extends JpaRepository<Category, Long> {
 
     List<Category> findByGender(Gender gender);
 
+    List<Category> findByParentIsNullAndGender(Gender gender);
+
+    List<Category> findByParentId(Long parentId);
+
+    boolean existsByParent(Category parent);
+
 }
