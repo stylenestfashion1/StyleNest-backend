@@ -40,20 +40,19 @@ public class ProductSpecification {
                 );
                 
             }
-             // Category Filter
+             // Category Filter (matches direct category OR subcategory under this parent)
                 if (request.getCategoryId() != null) {
 
-                    predicates.add(
-
-                            cb.equal(
-
-                                    root.get("category").get("id"),
-
-                                    request.getCategoryId()
-
-                            )
-
+                    Predicate directMatch = cb.equal(
+                            root.get("category").get("id"),
+                            request.getCategoryId()
                     );
+                    Predicate subcategoryMatch = cb.equal(
+                            root.get("category").get("parent").get("id"),
+                            request.getCategoryId()
+                    );
+
+                    predicates.add(cb.or(directMatch, subcategoryMatch));
 
                 }
 
