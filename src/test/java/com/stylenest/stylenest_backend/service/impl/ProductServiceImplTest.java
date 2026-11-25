@@ -216,6 +216,103 @@ class ProductServiceImplTest {
     }
 
     @Test
+    void createProduct_salePriceGreaterThanOrEqualToRegularPrice_throwsAndNeverSaves() {
+
+        newService();
+
+        Category category = Category.builder().id(1L).name("Tees")
+                .gender(com.stylenest.stylenest_backend.enums.Gender.MEN).build();
+
+        ProductRequest request = ProductRequest.builder()
+                .name("Urban Graphic Tee")
+                .price(BigDecimal.valueOf(999))
+                .discountPrice(BigDecimal.valueOf(999))
+                .categoryId(1L)
+                .featured(false)
+                .trending(false)
+                .active(true)
+                .build();
+
+        when(productRepository.existsBySlug("urban-graphic-tee")).thenReturn(false);
+        when(categoryRepository.findById(1L)).thenReturn(java.util.Optional.of(category));
+        when(productRepository.findAllSkus()).thenReturn(List.of());
+        when(productRepository.save(org.mockito.ArgumentMatchers.any(Product.class)))
+                .thenAnswer(inv -> inv.getArgument(0));
+
+        assertThatThrownBy(() -> productService.createProduct(request))
+                .isInstanceOf(com.stylenest.stylenest_backend.exception.BadRequestException.class)
+                .hasMessageContaining("Sale price must be lower than the regular price");
+
+        verify(productPricingService, never())
+                .upsertPrice(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any(),
+                        org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any());
+    }
+
+    @Test
+    void createProduct_validSalePrice_savesAndSyncsPricing() {
+
+        newService();
+
+        Category category = Category.builder().id(1L).name("Tees")
+                .gender(com.stylenest.stylenest_backend.enums.Gender.MEN).build();
+
+        ProductRequest request = ProductRequest.builder()
+                .name("Urban Graphic Tee")
+                .price(BigDecimal.valueOf(999))
+                .discountPrice(BigDecimal.valueOf(699))
+                .categoryId(1L)
+                .featured(false)
+                .trending(false)
+                .active(true)
+                .build();
+
+        when(productRepository.existsBySlug("urban-graphic-tee")).thenReturn(false);
+        when(categoryRepository.findById(1L)).thenReturn(java.util.Optional.of(category));
+        when(productRepository.findAllSkus()).thenReturn(List.of());
+        when(productRepository.save(org.mockito.ArgumentMatchers.any(Product.class)))
+                .thenAnswer(inv -> inv.getArgument(0));
+
+        ProductResponse response = productService.createProduct(request);
+
+        assertThat(response.getDiscountPrice()).isEqualTo(BigDecimal.valueOf(699));
+        verify(productPricingService).upsertPrice(
+                org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.eq(com.stylenest.stylenest_backend.enums.Currency.INR),
+                org.mockito.ArgumentMatchers.eq(BigDecimal.valueOf(999)), org.mockito.ArgumentMatchers.eq(BigDecimal.valueOf(699)));
+    }
+
+    @Test
+    void updateProduct_salePriceGreaterThanRegularPrice_throwsAndNeverSyncsPricing() {
+
+        newService();
+
+        Product existing = product(5L, "Existing Shirt");
+        Category category = existing.getCategory();
+
+        ProductRequest request = ProductRequest.builder()
+                .name("Existing Shirt")
+                .price(BigDecimal.valueOf(999))
+                .discountPrice(BigDecimal.valueOf(1200))
+                .categoryId(1L)
+                .featured(false)
+                .trending(false)
+                .active(true)
+                .build();
+
+        when(productRepository.findById(5L)).thenReturn(java.util.Optional.of(existing));
+        when(categoryRepository.findById(1L)).thenReturn(java.util.Optional.of(category));
+        when(productRepository.save(org.mockito.ArgumentMatchers.any(Product.class)))
+                .thenAnswer(inv -> inv.getArgument(0));
+
+        assertThatThrownBy(() -> productService.updateProduct(5L, request))
+                .isInstanceOf(com.stylenest.stylenest_backend.exception.BadRequestException.class)
+                .hasMessageContaining("Sale price must be lower than the regular price");
+
+        verify(productPricingService, never())
+                .upsertPrice(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any(),
+                        org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any());
+    }
+
+    @Test
     void createProduct_whenPrefixCollides_generatesUniqueAlternate() {
 
         newService();

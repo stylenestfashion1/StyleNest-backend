@@ -32,7 +32,12 @@ public class ProductFilterRequest {
 
     private Boolean active;
 
-    
+    // True -> only products with an active discount (discountPrice set and
+    // lower than price). Never false-to-exclude -- omitted/null means no
+    // filtering on sale status at all, same convention as featured/trending.
+    private Boolean onSale;
+
+
     @Builder.Default
     private Integer page = 0;
 

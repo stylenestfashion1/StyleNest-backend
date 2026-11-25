@@ -9,5 +9,6 @@ package com.stylenest.stylenest_backend.enums;
  */
 public enum Gender {
     MEN,
-    WOMEN
+    WOMEN,
+    UNISEX
 }

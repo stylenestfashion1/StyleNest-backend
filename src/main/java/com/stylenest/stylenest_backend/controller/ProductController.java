@@ -164,6 +164,7 @@ public class ProductController {
             @RequestParam(required = false) Boolean featured,
             @RequestParam(required = false) Boolean trending,
             @RequestParam(required = false) Boolean active,
+            @RequestParam(required = false) Boolean onSale,
             @RequestParam(defaultValue = "0") Integer page,
             @RequestParam(defaultValue = "12") Integer sizePerPage,
             @RequestParam(defaultValue = "createdAt") String sortBy,
@@ -180,6 +181,7 @@ public class ProductController {
                 .featured(featured)
                 .trending(trending)
                 .active(active)
+                .onSale(onSale)
                 .page(page)
                 .sizePerPage(sizePerPage)
                 .sortBy(sortBy)

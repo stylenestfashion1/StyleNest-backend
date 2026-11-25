@@ -249,6 +249,13 @@ public class ProductServiceImpl implements ProductService {
     //     already exists completely untouched (never wiped by omission).
     private void syncPricing(Product product, ProductRequest request) {
 
+        if (product.getDiscountPrice() != null
+                && product.getDiscountPrice().compareTo(product.getPrice()) >= 0) {
+
+            throw new BadRequestException(
+                    "Sale price must be lower than the regular price.");
+        }
+
         productPricingService.upsertPrice(
                 product, Currency.INR, product.getPrice(), product.getDiscountPrice());
 

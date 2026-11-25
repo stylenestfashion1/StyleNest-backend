@@ -158,7 +158,22 @@ public class ProductSpecification {
 
                 }
 
-                
+             // On Sale (discountPrice set and genuinely lower than price --
+             // matches ProductPricingService.effectivePrice()'s own rule for
+             // what counts as "on sale", so this filter and what actually
+             // gets charged never disagree)
+                if (Boolean.TRUE.equals(request.getOnSale())) {
+
+                    predicates.add(
+                            cb.and(
+                                    cb.isNotNull(root.get("discountPrice")),
+                                    cb.lessThan(root.get("discountPrice"), root.get("price"))
+                            )
+                    );
+
+                }
+
+
              // Color + Size Filter
                 //
                 // When BOTH are provided they must match on the SAME variant
