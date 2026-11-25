@@ -46,4 +46,13 @@ public interface ProductImageRepository extends JpaRepository<ProductImage, Long
             WHERE ranked.rn = 1
             """, nativeQuery = true)
     List<ProductColorImageProjection> findFirstImageByProductIdsGroupedByColor(@Param("productIds") List<Long> productIds);
+
+    /**
+     * Every image for every requested product, across all colors, ordered
+     * so callers can group-by-(product, color) in one in-memory pass.
+     * Batched into one query (no N+1) -- used by the product feed to build
+     * each item's additional_image_link list alongside its
+     * ProductThumbnailResolver-chosen primary image.
+     */
+    List<ProductImage> findByProductIdInOrderByProductIdAscColorAscDisplayOrderAsc(List<Long> productIds);
 }

@@ -26,17 +26,23 @@ public class ProductFeedController {
             value = {
                     "/meta-catalog.xml",
                     "/meta-catalog.xml/",
+                    "/google-catalog.xml",
+                    "/google-catalog.xml/",
+                    "/google-merchant.xml",
+                    "/google-merchant.xml/",
+                    "/google-feed.xml",
                     "/facebook-catalog.xml",
                     "/facebook-catalog.xml/",
                     "/catalog.xml",
                     "/catalog.xml/",
                     "/meta-catalog",
+                    "/google-catalog",
                     "/catalog"
             },
             produces = MediaType.APPLICATION_XML_VALUE
     )
     public ResponseEntity<String> getMetaProductCatalog() {
-        log.info("Request received for Meta XML product catalog feed");
+        log.info("Request received for Meta/Google XML product catalog feed");
         String xml = productFeedService.generateMetaCatalogXml();
 
         return ResponseEntity.ok()
