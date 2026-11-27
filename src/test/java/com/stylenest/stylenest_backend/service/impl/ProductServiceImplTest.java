@@ -549,9 +549,29 @@ class ProductServiceImplTest {
         newService();
 
         when(productRepository.findBySlug("does-not-exist")).thenReturn(java.util.Optional.empty());
+        when(productRepository.findBySku("does-not-exist")).thenReturn(java.util.Optional.empty());
 
         assertThatThrownBy(() -> productService.getProductBySlug("does-not-exist"))
                 .isInstanceOf(com.stylenest.stylenest_backend.exception.ResourceNotFoundException.class);
+    }
+
+    @Test
+    void getProductBySlug_noSlugMatch_fallsBackToSku() {
+
+        // Google Merchant's checkout_link feature substitutes each
+        // product's feed <g:id> (its SKU) into this same lookup path --
+        // see ProductFeedServiceImpl and the comment on this fallback.
+        newService();
+
+        Product product = product(7L, "Urban Graphic Tee");
+        product.setSku("STN-UGT-001");
+
+        when(productRepository.findBySlug("STN-UGT-001")).thenReturn(java.util.Optional.empty());
+        when(productRepository.findBySku("STN-UGT-001")).thenReturn(java.util.Optional.of(product));
+
+        ProductResponse response = productService.getProductBySlug("STN-UGT-001");
+
+        assertThat(response.getId()).isEqualTo(7L);
     }
 
     @Test

@@ -30,6 +30,13 @@ JpaSpecificationExecutor<Product> {
 
     Optional<Product> findBySlug(String slug);
 
+    // Fallback lookup for the public slug endpoint (see
+    // ProductServiceImpl.getProductBySlug): Google Merchant's checkout_link
+    // feature substitutes the feed's own <g:id> value -- SKU for virtually
+    // every product (see ProductFeedServiceImpl) -- into the checkout URL,
+    // never the numeric DB id or slug, so that URL must resolve by SKU too.
+    Optional<Product> findBySku(String sku);
+
     boolean existsBySlug(String slug);
 
     @Query("SELECT p.sku FROM Product p WHERE p.sku IS NOT NULL")

@@ -124,11 +124,20 @@ public class ProductServiceImpl implements ProductService {
     // GET /api/products/slug/{slug}. Everything internal (variants, cart,
     // orders, admin) keeps using the numeric ID; only the public product
     // page resolves by slug.
+    //
+    // Falls back to SKU when no slug matches: Google Merchant's checkout
+    // link feature builds its URL by substituting each product's feed
+    // <g:id> (SKU for virtually every product -- see
+    // ProductFeedServiceImpl) into this same path, so a SKU must resolve
+    // here too, not just a real slug. Format makes the two unambiguous
+    // (slugs are lowercase-hyphenated; SKUs are upper-case prefixed codes
+    // -- see SkuGenerator), so there's no risk of one shadowing the other.
     @Override
     @Transactional(readOnly = true)
     public ProductResponse getProductBySlug(String slug) {
 
         Product product = productRepository.findBySlug(slug)
+                .or(() -> productRepository.findBySku(slug))
                 .orElseThrow(() ->
                         new ResourceNotFoundException("Product not found."));
 
