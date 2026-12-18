@@ -50,6 +50,8 @@ public class ProductResponse {
 
     private String hsnCode;
 
+    private String barcode;
+
     private Boolean featured;
 
     private Boolean trending;

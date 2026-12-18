@@ -25,6 +25,7 @@ public class ProductMapper {
                 .fabric(request.getFabric())
                 .careInstructions(request.getCareInstructions())
                 .hsnCode(request.getHsnCode())
+                .barcode(request.getBarcode())
                 .jeansCode(normalizeJeansCode(request.getJeansCode()))
                 .featured(request.getFeatured())
                 .trending(request.getTrending())
@@ -75,6 +76,7 @@ public class ProductMapper {
                 .fabric(product.getFabric())
                 .careInstructions(product.getCareInstructions())
                 .hsnCode(product.getHsnCode())
+                .barcode(product.getBarcode())
                 .featured(product.getFeatured())
                 .trending(product.getTrending())
                 .active(product.getActive())
@@ -103,6 +105,7 @@ public class ProductMapper {
         product.setFabric(request.getFabric());
         product.setCareInstructions(request.getCareInstructions());
         product.setHsnCode(request.getHsnCode());
+        product.setBarcode(request.getBarcode());
         product.setJeansCode(normalizeJeansCode(request.getJeansCode()));
         product.setFeatured(request.getFeatured());
         product.setTrending(request.getTrending());

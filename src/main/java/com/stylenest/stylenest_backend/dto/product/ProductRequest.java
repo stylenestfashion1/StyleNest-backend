@@ -64,6 +64,10 @@ public class ProductRequest {
     // seeded with real HSN data.
     private String hsnCode;
 
+    // Optional -- physical barcode for offline POS/inventory sync, admin
+    // entered. Never shown on the public storefront.
+    private String barcode;
+
     // Admin-only internal identification code (see Product.jeansCode).
     // Optional -- may be null/blank. Letters, digits, spaces, hyphens and
     // underscores only; trimmed (not otherwise altered) before saving --
